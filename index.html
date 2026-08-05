@@ -304,7 +304,7 @@
         <div class="field"><label>Frequência</label><input type="text" id="pc_freq" placeholder="Ex: 10x/dia"></div>
         <div class="field"><label>Mídia diária</label><input type="text" id="pc_diaria" placeholder="Ex: 10 inserções"></div>
         <div class="field"><label>Mídia mensal</label><input type="text" id="pc_mensal" placeholder="Ex: 300 inserções"></div>
-        <div class="field col-span-2"><label>Investimento</label><input type="text" id="pc_valor" placeholder="R$ 0,00"></div>
+        <div class="field col-span-2"><label>Investimento</label><input type="text" id="pc_valor" placeholder="0,00 (o R$ é adicionado automaticamente)"></div>
       </div>
     </div>
 
@@ -317,7 +317,7 @@
 
     <div class="field total-field">
       <label>Investimento total</label>
-      <input type="text" id="investimentoTotal" placeholder="R$ 0,00">
+      <input type="text" id="investimentoTotal" placeholder="0,00 (o R$ é adicionado automaticamente)">
     </div>
   </div>
 
@@ -354,6 +354,13 @@
 <script>
 function val(id){ return document.getElementById(id).value.trim(); }
 
+function comReais(v){
+  v = (v || '').trim();
+  if(!v) return '';
+  if(/^r\$\s*/i.test(v)) return v.replace(/^r\$\s*/i, 'R$ ');
+  return 'R$ ' + v;
+}
+
 const NUM_LINHAS = 6;
 let linhaAtual = 0;
 const pacotes = Array.from({length: NUM_LINHAS}, () => ({midia:'', freq:'', diaria:'', mensal:'', valor:''}));
@@ -364,7 +371,7 @@ function salvarLinhaAtual(){
     freq: val('pc_freq'),
     diaria: val('pc_diaria'),
     mensal: val('pc_mensal'),
-    valor: val('pc_valor'),
+    valor: comReais(val('pc_valor')),
   };
 }
 
@@ -418,6 +425,14 @@ carregarLinha(0);
 document.getElementById('btnAnterior').disabled = true;
 renderDots();
 
+// formata automaticamente com "R$" assim que a pessoa sai do campo
+document.getElementById('pc_valor').addEventListener('blur', function(){
+  this.value = comReais(this.value);
+});
+document.getElementById('investimentoTotal').addEventListener('blur', function(){
+  this.value = comReais(this.value);
+});
+
 function enviarWhatsApp(){
   const statusEl = document.getElementById('status');
   statusEl.textContent = '';
@@ -448,7 +463,7 @@ function enviarWhatsApp(){
 *PACOTES COMERCIAIS*
 ${tabela}
 
-*INVESTIMENTO TOTAL*: ${val('investimentoTotal') || '-'}
+*INVESTIMENTO TOTAL*: ${comReais(val('investimentoTotal')) || '-'}
 
 _Rádio 89.7 FM - Coração do Vale_`;
 
@@ -479,8 +494,13 @@ async function gerarEEnviarPDF(){
     const pdfDoc = await PDFDocument.load(existingBytes);
     const form = pdfDoc.getForm();
 
+    const FONT_SIZE = 10;
     const set = (name, value) => {
-      try{ form.getTextField(name).setText(value || ''); }catch(e){ /* campo ausente, ignora */ }
+      try{
+        const field = form.getTextField(name);
+        field.setFontSize(FONT_SIZE);
+        field.setText(value || '');
+      }catch(e){ /* campo ausente, ignora */ }
     };
 
     set('text_32nbtn', val('cliente'));
@@ -505,7 +525,7 @@ async function gerarEEnviarPDF(){
       set(fValor, p.valor);
     }
 
-    set('text_31saeo', val('investimentoTotal'));
+    set('text_31saeo', comReais(val('investimentoTotal')));
 
     const helv = await pdfDoc.embedFont(StandardFonts.Helvetica);
     form.updateFieldAppearances(helv);
