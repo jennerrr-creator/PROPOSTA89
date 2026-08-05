@@ -101,7 +101,7 @@
     box-shadow:0 6px 18px rgba(94,20,120,0.08);
   }
   .card h2{
-    font-size:13px;
+    font-size:11.5px;
     text-transform:uppercase;
     letter-spacing:0.8px;
     color:var(--purple-deep);
@@ -123,17 +123,17 @@
   }
   .field label{
     display:block;
-    font-size:12.5px;
+    font-size:11px;
     color:#6b6472;
     margin-bottom:5px;
     font-weight:600;
   }
   .field input{
     width:100%;
-    padding:10px 12px;
+    padding:9px 11px;
     border:1.4px solid var(--line);
     border-radius:9px;
-    font-size:15px;
+    font-size:13px;
     background:#FFFEFB;
     color:var(--ink);
     font-family:inherit;
@@ -152,7 +152,7 @@
     background:#FCFAFF;
   }
   .pacote-header{
-    font-size:13px;
+    font-size:11.5px;
     font-weight:700;
     color:var(--purple-deep);
     margin-bottom:10px;
@@ -166,17 +166,18 @@
     margin-bottom:0;
   }
   .pacote-grid input{
-    padding:8px 10px;
-    font-size:13.5px;
+    padding:7px 9px;
+    font-size:12px;
   }
   .col-span-2{
     grid-column:1 / -1;
   }
 
   .total-field input{
-    font-size:17px;
+    font-size:15px;
     font-weight:700;
     color:var(--purple-deep);
+    background:#F6EEFC !important;
   }
 
   .stepper{
@@ -192,8 +193,8 @@
     color:var(--purple-deep);
     border:1.4px solid var(--line);
     border-radius:9px;
-    padding:10px 14px;
-    font-size:13.5px;
+    padding:9px 13px;
+    font-size:12px;
     font-weight:700;
     cursor:pointer;
     flex-shrink:0;
@@ -229,19 +230,19 @@
     border-color:var(--ok);
   }
   .hint{
-    font-size:12px;
+    font-size:10.5px;
     color:#8a8394;
     margin-top:4px;
   }
 
   .send-btn{
     width:100%;
-    padding:16px;
+    padding:15px;
     background:linear-gradient(135deg,#7B1FA2,#5A1478);
     color:#fff;
     border:none;
     border-radius:12px;
-    font-size:16px;
+    font-size:14.5px;
     font-weight:700;
     display:flex;
     align-items:center;
@@ -301,7 +302,7 @@
       <div class="pacote-header" id="pacoteTitulo">Linha 1</div>
       <div class="pacote-grid">
         <div class="field"><label>Mídia</label><input type="text" id="pc_midia" placeholder="Ex: Rotativo"></div>
-        <div class="field"><label>Frequência</label><input type="text" id="pc_freq" placeholder="Ex: 10x/dia"></div>
+        <div class="field"><label>Frequência</label><input type="text" id="pc_freq" placeholder="Ex: Seg. a Sex."></div>
         <div class="field"><label>Mídia diária</label><input type="text" id="pc_diaria" placeholder="Ex: 10 inserções"></div>
         <div class="field"><label>Mídia mensal</label><input type="text" id="pc_mensal" placeholder="Ex: 300 inserções"></div>
         <div class="field col-span-2"><label>Investimento</label><input type="text" id="pc_valor" placeholder="0,00 (o R$ é adicionado automaticamente)"></div>
@@ -316,8 +317,8 @@
     <p class="hint" style="text-align:center;">Preencha só as linhas que precisar — pode deixar as outras em branco.</p>
 
     <div class="field total-field">
-      <label>Investimento total</label>
-      <input type="text" id="investimentoTotal" placeholder="0,00 (o R$ é adicionado automaticamente)">
+      <label>Investimento total (calculado automaticamente)</label>
+      <input type="text" id="investimentoTotal" placeholder="R$ 0,00" readonly>
     </div>
   </div>
 
@@ -361,6 +362,27 @@ function comReais(v){
   return 'R$ ' + v;
 }
 
+function parseValorBR(v){
+  if(!v) return 0;
+  let s = String(v).replace(/[^\d.,]/g, '');
+  if(!s) return 0;
+  if(s.includes(',')){
+    s = s.replace(/\./g, '').replace(',', '.');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function formatarValorBR(n){
+  return n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function recalcularTotal(){
+  const soma = pacotes.reduce((acc, p) => acc + parseValorBR(p.valor), 0);
+  const totalEl = document.getElementById('investimentoTotal');
+  totalEl.value = soma > 0 ? ('R$ ' + formatarValorBR(soma)) : '';
+}
+
 const NUM_LINHAS = 6;
 let linhaAtual = 0;
 const pacotes = Array.from({length: NUM_LINHAS}, () => ({midia:'', freq:'', diaria:'', mensal:'', valor:''}));
@@ -373,6 +395,7 @@ function salvarLinhaAtual(){
     mensal: val('pc_mensal'),
     valor: comReais(val('pc_valor')),
   };
+  recalcularTotal();
 }
 
 function carregarLinha(i){
@@ -424,13 +447,18 @@ function linhasPreenchidas(){
 carregarLinha(0);
 document.getElementById('btnAnterior').disabled = true;
 renderDots();
+recalcularTotal();
 
-// formata automaticamente com "R$" assim que a pessoa sai do campo
+// soma o investimento total em tempo real, enquanto a pessoa digita
+document.getElementById('pc_valor').addEventListener('input', function(){
+  pacotes[linhaAtual].valor = this.value;
+  recalcularTotal();
+});
+// formata com "R$" assim que a pessoa sai do campo de valor da linha
 document.getElementById('pc_valor').addEventListener('blur', function(){
   this.value = comReais(this.value);
-});
-document.getElementById('investimentoTotal').addEventListener('blur', function(){
-  this.value = comReais(this.value);
+  pacotes[linhaAtual].valor = this.value;
+  recalcularTotal();
 });
 
 function enviarWhatsApp(){
