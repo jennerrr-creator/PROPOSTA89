@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Proposta Comercial 89.7 FM</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7B1FA2">
+
+<!-- iOS -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Proposta 89.7FM">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<style>
+  :root{
+    --gold:#F5A623;
+    --gold-deep:#E8890C;
+    --purple:#7B1FA2;
+    --purple-deep:#4E1A66;
+    --ink:#221C29;
+    --paper:#FBF6FF;
+    --line:#E6DDF2;
+    --ok:#2FAE60;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#F3E4FB 0%, var(--paper) 320px, var(--paper) 100%);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  header{
+    background:linear-gradient(120deg, var(--purple) 0%, var(--purple-deep) 55%, #2E0F42 130%);
+    padding:28px 20px 34px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:160px;height:160px;
+    border-radius:50%;
+    background:rgba(255,166,35,0.18);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    position:relative;
+    z-index:1;
+  }
+  .disc{
+    width:58px;height:58px;
+    border-radius:14px;
+    flex-shrink:0;
+    object-fit:cover;
+    box-shadow:0 3px 8px rgba(0,0,0,0.25);
+  }
+  .brand h1{
+    margin:0;
+    font-size:19px;
+    letter-spacing:0.3px;
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,0.2);
+  }
+  .brand p{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:#ecd9fb;
+  }
+  .contract-title{
+    position:relative;
+    z-index:1;
+    margin:22px 0 0;
+    font-size:15px;
+    font-weight:700;
+    color:#fff;
+    letter-spacing:0.4px;
+  }
+
+  main{
+    max-width:640px;
+    margin:-18px auto 0;
+    padding:0 16px;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 18px 20px;
+    margin-bottom:16px;
+    box-shadow:0 6px 18px rgba(94,20,120,0.08);
+  }
+  .card h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--purple-deep);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2::before{
+    content:"";
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--gold-deep);
+    display:inline-block;
+  }
+
+  .field{
+    margin-bottom:13px;
+  }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:#6b6472;
+    margin-bottom:5px;
+    font-weight:600;
+  }
+  .field input{
+    width:100%;
+    padding:10px 12px;
+    border:1.4px solid var(--line);
+    border-radius:9px;
+    font-size:15px;
+    background:#FFFEFB;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--purple);
+    background:#fff;
+  }
+
+  .pacote{
+    border:1.4px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:12px;
+    background:#FCFAFF;
+  }
+  .pacote-header{
+    font-size:13px;
+    font-weight:700;
+    color:var(--purple-deep);
+    margin-bottom:10px;
+  }
+  .pacote-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .pacote-grid .field{
+    margin-bottom:0;
+  }
+  .pacote-grid input{
+    padding:8px 10px;
+    font-size:13.5px;
+  }
+  .col-span-2{
+    grid-column:1 / -1;
+  }
+
+  .total-field input{
+    font-size:17px;
+    font-weight:700;
+    color:var(--purple-deep);
+  }
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:4px;
+    margin-bottom:6px;
+  }
+  .step-btn{
+    background:#F3E9FB;
+    color:var(--purple-deep);
+    border:1.4px solid var(--line);
+    border-radius:9px;
+    padding:10px 14px;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .step-btn:disabled{
+    opacity:0.4;
+    cursor:default;
+  }
+  .step-dots{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .step-dots .dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--line);
+    border:none;
+    padding:0;
+    cursor:pointer;
+  }
+  .step-dots .dot.active{
+    background:var(--purple);
+    width:22px;
+    border-radius:5px;
+  }
+  .step-dots .dot.filled:not(.active){
+    background:var(--gold-deep);
+  }
+
+  .whats-field input{
+    border-color:var(--ok);
+  }
+  .hint{
+    font-size:12px;
+    color:#8a8394;
+    margin-top:4px;
+  }
+
+  .send-btn{
+    width:100%;
+    padding:16px;
+    background:linear-gradient(135deg,#7B1FA2,#5A1478);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(123,31,162,0.3);
+  }
+  .send-btn:active{transform:translateY(1px);}
+  .send-btn svg{width:22px;height:22px;fill:#fff;}
+
+  .status{
+    text-align:center;
+    font-size:13px;
+    color:#8a8394;
+    margin-top:10px;
+  }
+  .status.error{color:#C0392B;}
+
+  footer{
+    text-align:center;
+    font-size:11.5px;
+    color:#a89bb0;
+    margin-top:22px;
+    padding:0 20px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="disc" src="logo.png" alt="Logo 89.7 FM">
+    <div>
+      <h1>Rádio 89.7 FM</h1>
+      <p>Gaspar e Ilhota · Coração do Vale</p>
+    </div>
+  </div>
+  <p class="contract-title">PROPOSTA COMERCIAL — PACOTES DE MÍDIA</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Cliente</h2>
+    <div class="field">
+      <label>Nome / Razão social do cliente</label>
+      <input type="text" id="cliente" placeholder="Nome da empresa ou cliente">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pacotes comerciais</h2>
+
+    <div class="pacote">
+      <div class="pacote-header" id="pacoteTitulo">Linha 1</div>
+      <div class="pacote-grid">
+        <div class="field"><label>Mídia</label><input type="text" id="pc_midia" placeholder="Ex: Rotativo"></div>
+        <div class="field"><label>Frequência</label><input type="text" id="pc_freq" placeholder="Ex: 10x/dia"></div>
+        <div class="field"><label>Mídia diária</label><input type="text" id="pc_diaria" placeholder="Ex: 10 inserções"></div>
+        <div class="field"><label>Mídia mensal</label><input type="text" id="pc_mensal" placeholder="Ex: 300 inserções"></div>
+        <div class="field col-span-2"><label>Investimento</label><input type="text" id="pc_valor" placeholder="R$ 0,00"></div>
+      </div>
+    </div>
+
+    <div class="stepper">
+      <button type="button" class="step-btn" id="btnAnterior" onclick="irParaLinha(linhaAtual - 1)">‹ Anterior</button>
+      <div class="step-dots" id="stepDots"></div>
+      <button type="button" class="step-btn" id="btnProxima" onclick="irParaLinha(linhaAtual + 1)">Próxima ›</button>
+    </div>
+    <p class="hint" style="text-align:center;">Preencha só as linhas que precisar — pode deixar as outras em branco.</p>
+
+    <div class="field total-field">
+      <label>Investimento total</label>
+      <input type="text" id="investimentoTotal" placeholder="R$ 0,00">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Enviar proposta</h2>
+    <div class="field whats-field">
+      <label>WhatsApp do destinatário</label>
+      <input type="tel" id="whatsDestino" placeholder="(47) 90000-0000">
+      <p class="hint">Informe o número da pessoa que vai receber esta proposta.</p>
+    </div>
+
+    <button class="send-btn" onclick="gerarEEnviarPDF()" id="pdfBtn">
+      <svg viewBox="0 0 24 24"><path d="M6 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6H6m0 2h7v5h5v11H6V4m2 8v2h8v-2H8m0 4v2h5v-2H8z"/></svg>
+      Gerar PDF preenchido e enviar
+    </button>
+    <p class="hint" style="text-align:center;margin-top:8px;">Abre o menu de compartilhar do celular — escolha o WhatsApp e o contato.</p>
+
+    <div style="height:12px;"></div>
+
+    <button class="send-btn" style="background:linear-gradient(135deg,#2FAE60,#1f8a49); box-shadow:0 8px 18px rgba(47,174,96,0.3);" onclick="enviarWhatsApp()">
+      <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m0 1.67c2.2 0 4.27.86 5.82 2.42a8.2 8.2 0 0 1 2.42 5.82c0 4.54-3.7 8.24-8.25 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.55 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31s-.87.86-.87 2.07.89 2.4 1.01 2.57c.13.16 1.76 2.69 4.25 3.77.6.26 1.06.42 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.46-.6 1.67-1.18s.21-1.07.15-1.18-.23-.16-.48-.28-1.46-.72-1.69-.8-.4-.13-.56.13-.64.8-.78.97-.29.19-.53.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.24 0-.37.11-.5.1-.12.24-.29.35-.44.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.44-.06-.13-.56-1.37-.78-1.87-.2-.48-.4-.42-.56-.43z"/></svg>
+      Enviar apenas resumo em texto
+    </button>
+    <p class="status" id="status"></p>
+  </div>
+
+</main>
+
+<footer>
+  Rádio 89.7 FM · Gaspar e Ilhota<br>
+  A nossa gente, o nosso lugar, no coração do vale
+</footer>
+
+<script>
+function val(id){ return document.getElementById(id).value.trim(); }
+
+const NUM_LINHAS = 6;
+let linhaAtual = 0;
+const pacotes = Array.from({length: NUM_LINHAS}, () => ({midia:'', freq:'', diaria:'', mensal:'', valor:''}));
+
+function salvarLinhaAtual(){
+  pacotes[linhaAtual] = {
+    midia: val('pc_midia'),
+    freq: val('pc_freq'),
+    diaria: val('pc_diaria'),
+    mensal: val('pc_mensal'),
+    valor: val('pc_valor'),
+  };
+}
+
+function carregarLinha(i){
+  const p = pacotes[i];
+  document.getElementById('pc_midia').value = p.midia;
+  document.getElementById('pc_freq').value = p.freq;
+  document.getElementById('pc_diaria').value = p.diaria;
+  document.getElementById('pc_mensal').value = p.mensal;
+  document.getElementById('pc_valor').value = p.valor;
+  document.getElementById('pacoteTitulo').textContent = `Linha ${i+1} de ${NUM_LINHAS}`;
+}
+
+function renderDots(){
+  const wrap = document.getElementById('stepDots');
+  wrap.innerHTML = '';
+  for(let i=0;i<NUM_LINHAS;i++){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === linhaAtual ? ' active' : '') +
+      (linhaPreenchida(pacotes[i]) ? ' filled' : '');
+    b.setAttribute('aria-label', `Ir para linha ${i+1}`);
+    b.onclick = () => irParaLinha(i);
+    wrap.appendChild(b);
+  }
+}
+
+function linhaPreenchida(p){
+  return !!(p.midia || p.freq || p.diaria || p.mensal || p.valor);
+}
+
+function irParaLinha(i){
+  if(i < 0 || i >= NUM_LINHAS) return;
+  salvarLinhaAtual();
+  linhaAtual = i;
+  carregarLinha(linhaAtual);
+  document.getElementById('btnAnterior').disabled = (linhaAtual === 0);
+  document.getElementById('btnProxima').disabled = (linhaAtual === NUM_LINHAS - 1);
+  renderDots();
+}
+
+function linhasPreenchidas(){
+  salvarLinhaAtual();
+  return pacotes
+    .filter(linhaPreenchida)
+    .map(p => ({midia:p.midia, freq:p.freq, diaria:p.diaria, mensal:p.mensal, valor:p.valor}));
+}
+
+// inicializa o stepper
+carregarLinha(0);
+document.getElementById('btnAnterior').disabled = true;
+renderDots();
+
+function enviarWhatsApp(){
+  const statusEl = document.getElementById('status');
+  statusEl.textContent = '';
+  statusEl.className = 'status';
+
+  const destino = document.getElementById('whatsDestino').value.replace(/\D/g,'');
+  if(!destino || destino.length < 10){
+    statusEl.textContent = 'Informe um número de WhatsApp válido para enviar.';
+    statusEl.className = 'status error';
+    return;
+  }
+  let numero = destino;
+  if(!numero.startsWith('55')){
+    numero = '55' + numero;
+  }
+
+  const linhas = linhasPreenchidas();
+  const tabela = linhas.length
+    ? linhas.map(l => `• ${l.midia || '-'} | ${l.freq || '-'} | diária: ${l.diaria || '-'} | mensal: ${l.mensal || '-'} | ${l.valor || '-'}`).join('\n')
+    : '• (pacotes a definir)';
+
+  const mensagem =
+`*PROPOSTA COMERCIAL — 89.7 FM*
+*Gaspar e Ilhota*
+
+*CLIENTE*: ${val('cliente') || '-'}
+
+*PACOTES COMERCIAIS*
+${tabela}
+
+*INVESTIMENTO TOTAL*: ${val('investimentoTotal') || '-'}
+
+_Rádio 89.7 FM - Coração do Vale_`;
+
+  const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+  window.open(url, '_blank');
+
+  statusEl.textContent = 'Abrindo WhatsApp...';
+  statusEl.className = 'status';
+}
+
+async function gerarEEnviarPDF(){
+  const statusEl = document.getElementById('status');
+  const btn = document.getElementById('pdfBtn');
+  statusEl.textContent = '';
+  statusEl.className = 'status';
+
+  const originalLabel = btn.innerHTML;
+  btn.innerHTML = 'Gerando PDF...';
+  btn.disabled = true;
+
+  try{
+    const existingBytes = await fetch('proposta_template.pdf').then(r => {
+      if(!r.ok) throw new Error('Não encontrei o proposta_template.pdf junto com o app.');
+      return r.arrayBuffer();
+    });
+
+    const { PDFDocument, StandardFonts } = PDFLib;
+    const pdfDoc = await PDFDocument.load(existingBytes);
+    const form = pdfDoc.getForm();
+
+    const set = (name, value) => {
+      try{ form.getTextField(name).setText(value || ''); }catch(e){ /* campo ausente, ignora */ }
+    };
+
+    set('text_32nbtn', val('cliente'));
+
+    const linhaMap = [
+      ['text_1xggl','text_2ghtk','text_3eaze','text_4nvnr','text_5zipf'],
+      ['text_6iypf','text_7gtk','text_8drjh','text_9qrts','text_10jtvq'],
+      ['text_11xqkw','text_12tveo','text_13kelk','text_14rcph','text_15bush'],
+      ['text_16xbfv','text_17kpga','text_18etfh','text_19uanl','text_20cdkc'],
+      ['text_21zhii','text_22zkao','text_23lklf','text_24zapo','text_25eayh'],
+      ['text_26vupz','text_27acmv','text_28bggo','text_29ggup','text_30zpmm'],
+    ];
+
+    salvarLinhaAtual();
+    for(let i=0;i<NUM_LINHAS;i++){
+      const [fMidia,fFreq,fDiaria,fMensal,fValor] = linhaMap[i];
+      const p = pacotes[i];
+      set(fMidia, p.midia);
+      set(fFreq, p.freq);
+      set(fDiaria, p.diaria);
+      set(fMensal, p.mensal);
+      set(fValor, p.valor);
+    }
+
+    set('text_31saeo', val('investimentoTotal'));
+
+    const helv = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    form.updateFieldAppearances(helv);
+    form.flatten();
+
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const nomeCliente = (val('cliente') || 'cliente').replace(/[^\w]+/g,'_');
+    const fileName = `proposta_897fm_${nomeCliente}.pdf`;
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({
+        files: [file],
+        title: 'Proposta Comercial 89.7FM',
+        text: `Proposta comercial - ${val('cliente') || 'Rádio 89.7FM'}`
+      });
+      statusEl.textContent = 'Escolha o WhatsApp e o contato na tela de compartilhamento.';
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusEl.textContent = 'PDF baixado. Anexe o arquivo manualmente na conversa do WhatsApp.';
+    }
+  } catch(err){
+    console.error(err);
+    statusEl.textContent = 'Não foi possível gerar o PDF: ' + err.message;
+    statusEl.className = 'status error';
+  } finally {
+    btn.innerHTML = originalLabel;
+    btn.disabled = false;
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>

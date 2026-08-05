@@ -1,0 +1,17 @@
+{
+  "name": "Proposta Comercial 89.7 FM",
+  "short_name": "Proposta 89.7FM",
+  "description": "Formulário de proposta comercial - Rádio 89.7 FM Gaspar e Ilhota",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF6FF",
+  "theme_color": "#7B1FA2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
