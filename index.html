@@ -523,8 +523,8 @@ async function gerarEEnviarPDF(){
     const form = pdfDoc.getForm();
     const helv = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
-    const FONT_SIZE = 9;
-    const MIN_FONT_SIZE = 6;
+    const FONT_SIZE = 6;
+    const MIN_FONT_SIZE = 4;
     const TEXT_COLOR = '0.25 0.25 0.25'; // cinza suave, em vez de preto puro
 
     const tamanhoQueCabe = (text, maxWidth) => {
